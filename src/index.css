@@ -3,12 +3,17 @@
 
 @theme {
   --font-sans: 'Manrope', ui-sans-serif, system-ui, sans-serif;
-  --color-canvas: #edf0f7;
-  --color-ink: #25283a;
-  --color-muted: #586176;
-  --color-line: #dce2ec;
-  --color-brand: #302454;
-  --color-surface: #f8fafd;
+  --color-canvas: #edf3ee;
+  --color-ink: #223229;
+  --color-muted: #52645a;
+  --color-line: #d9e4dc;
+  --color-brand: #244d3b;
+  --color-brand-hover: #35654f;
+  --color-sage: #dce9dc;
+  --color-sage-line: #a4bfaa;
+  --color-mint: #d9f0e5;
+  --color-mist: #eef5ef;
+  --color-surface: #f8fbf8;
 }
 
 @layer base {

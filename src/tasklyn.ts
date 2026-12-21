@@ -15,7 +15,7 @@ export type Saved = { id: string; project: string; name: string; filters: Filter
 export type Notice = { id: string; person: string; text: string; issue: string; at: string; read: boolean }
 export type Store = { projects: Project[]; issues: Issue[]; people: Person[]; saved: Saved[]; notices: Notice[] }
 export const blank: Filters = {query:'',status:'',priority:'',assignee:'',label:'',type:''}
-export const stageColors = ['#ad92df','#8bbdef','#efa28f','#92c5af']
+export const stageColors = ['#aab98a','#8bbdef','#efa28f','#65ac92']
 export const nextAction = ['Start Progress','Move to Review','Close Issue','Reopen Issue']
 export const now = () => new Date().toISOString()
 export const uid = () => globalThis.crypto.randomUUID()

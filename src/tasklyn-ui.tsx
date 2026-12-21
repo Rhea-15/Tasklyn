@@ -38,43 +38,43 @@ export function Icon({name,size=19,className=''}:{name:string;size?:number;class
   return <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className={`shrink-0 ${className}`}><path d={paths[name]||paths.circle}/></svg>
 }
 export const button = 'inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl px-3.5 text-sm font-extrabold transition-colors disabled:cursor-not-allowed disabled:opacity-50'
-export const primary = `${button} bg-brand text-white hover:bg-[#47346f]`
-export const secondary = `${button} border border-line bg-white/75 text-brand hover:bg-[#f0ecfa]`
-export const ghost = `${button} text-muted hover:bg-[#eeebf7] hover:text-brand`
-export const iconButton = 'inline-flex size-11 shrink-0 items-center justify-center rounded-xl text-muted hover:bg-[#eeebf7] hover:text-brand disabled:opacity-40'
-export const panel = 'rounded-[22px] border border-white bg-surface/85 shadow-[0_4px_18px_#34436b08]'
-export const glassPanel = 'rounded-[22px] border border-white/85 bg-white/40 bg-[linear-gradient(145deg,#ffffff85,transparent_68%)] shadow-[inset_0_1px_0_#ffffffb0,0_8px_24px_#48436d0e] backdrop-blur-xl'
+export const primary = `${button} bg-brand text-white hover:bg-brand-hover`
+export const secondary = `${button} border border-line bg-white/75 text-brand hover:bg-mist`
+export const ghost = `${button} text-muted hover:bg-mist hover:text-brand`
+export const iconButton = 'inline-flex size-11 shrink-0 items-center justify-center rounded-xl text-muted hover:bg-mist hover:text-brand disabled:opacity-40'
+export const panel = 'rounded-[22px] border border-white bg-surface/85 shadow-[0_4px_18px_#244d3b08]'
+export const glassPanel = 'rounded-[22px] border border-white/85 bg-white/40 bg-[linear-gradient(145deg,#ffffff85,transparent_68%)] shadow-[inset_0_1px_0_#ffffffb0,0_8px_24px_#244d3b0e] backdrop-blur-xl'
 export const input = 'min-h-11 w-full rounded-xl border border-line bg-white px-3 py-2 text-sm text-ink placeholder:text-muted'
 export const heading = 'text-[19px] font-extrabold tracking-[-.035em] text-ink'
 const portraits = [
-  ['#dfd5f0','#edd0b5','#513a37','#7260a7'],
+  ['#dce8d8','#edd0b5','#513a37','#54745d'],
   ['#f3d9c7','#b97955','#34262d','#db826c'],
-  ['#e6def6','#f1bc97','#302433','#9a78c5'],
+  ['#ebead7','#f1bc97','#342b2a','#8b8b57'],
   ['#d4e6ee','#d59f7f','#473533','#547d98'],
   ['#d7e8dd','#e8b38b','#352e37','#689681'],
 ]
 export function Avatar({person,size=32}:{person?:Person;size?:number}) {
-  if (!person) return <span title="Unassigned" className="inline-grid shrink-0 place-items-center rounded-full bg-[#e9edf5] text-muted" style={{width:size,height:size}}><Icon name="user" size={size*.54}/></span>
+  if (!person) return <span title="Unassigned" className="inline-grid shrink-0 place-items-center rounded-full bg-mist text-muted" style={{width:size,height:size}}><Icon name="user" size={size*.54}/></span>
   const known = ['alex','asha','rhea','daniel','maya'].indexOf(person.id)
-  if(known<0) return <span title={person.name} className="inline-grid shrink-0 place-items-center rounded-full bg-[#e8def6] text-xs font-extrabold text-brand" style={{width:size,height:size}}>{person.name.split(' ').slice(0,2).map(x=>x[0]).join('')}</span>
+  if(known<0) return <span title={person.name} className="inline-grid shrink-0 place-items-center rounded-full bg-sage text-xs font-extrabold text-brand" style={{width:size,height:size}}>{person.name.split(' ').slice(0,2).map(x=>x[0]).join('')}</span>
   const [bg,skin,hair,shirt] = portraits[known]
   return <svg role="img" aria-label={person.name} width={size} height={size} viewBox="0 0 40 40" className="shrink-0 rounded-full"><title>{person.name}</title><path fill={bg} d="M0 0h40v40H0z"/><circle cx="29" cy="10" r="7" fill="white" opacity=".2"/><path fill={hair} d={known===1||known===2||known===4?'M10 17c0-14 21-15 21 0l2 16H8Z':'M10 18c-2-12 12-16 17-11 4 1 5 6 3 12Z'}/><path fill={shirt} d="M3 40c1-8 8-13 17-13s16 5 17 13Z"/><path fill={skin} d="M16 23h8v8q-4 4-8 0Z"/><ellipse fill={skin} cx="20" cy="18" rx="8.4" ry="10"/><path fill={hair} d={known===3?'M11 16q1-13 15-9l4 7q-6-3-13-3l-5 7Z':'M11 17q-1-11 10-12 9 1 9 13l-3-3q-6 0-9-5-2 5-7 7Z'}/><path stroke="#513931" strokeWidth="1.1" strokeLinecap="round" d="M16.5 18h.2m6.5 0h.2M18 23q2 1 4 0" fill="none"/></svg>
 }
 export function Status({value}:{value:Stage}) {
   const ix=stages.indexOf(value)
-  return <span className="inline-flex w-fit items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-extrabold" style={{background:['#eee5fa','#e0effd','#fce9e3','#e1f1e9'][ix],color:['#523477','#24567f','#823e2d','#285c47'][ix]}}><span className="size-1.5 rounded-full" style={{background:stageColors[ix]}}/>{value}</span>
+  return <span className="inline-flex w-fit items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-extrabold" style={{background:['#ecf0df','#e0effd','#fce9e3','#d9f0e5'][ix],color:['#465533','#24567f','#823e2d','#285c47'][ix]}}><span className="size-1.5 rounded-full" style={{background:stageColors[ix]}}/>{value}</span>
 }
 export function PriorityMark({value}:{value:Priority}) {
   const i=priorities.indexOf(value)
   return <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-sm font-bold text-muted"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" fill={['#77859a','#92651b','#a24734','#a12f50'][i]}>{[0,1,2].map(j=><rect key={j} x={j*5} width="3" y={9-j*3} height={4+j*3} rx="1" opacity={j<=i?1:.24}/>)}</svg>{value}</span>
 }
 export function TypeMark({value}:{value:Kind}) {
-  return <span className="inline-flex items-center gap-1.5 text-sm font-bold text-muted"><Icon className={value==='Bug'?'text-[#a84c49]':'text-[#5962a1]'} name={value==='Bug'?'bug':'task'} size={16}/>{value}</span>
+  return <span className="inline-flex items-center gap-1.5 text-sm font-bold text-muted"><Icon className={value==='Bug'?'text-[#a84c49]':'text-brand-hover'} name={value==='Bug'?'bug':'task'} size={16}/>{value}</span>
 }
 export function Modal({title,onClose,children,wide=false}:{title:string;onClose:()=>void;children:ReactNode;wide?:boolean}) {
   const ref=useRef<HTMLDialogElement>(null)
   useEffect(()=>{const dialog=ref.current; dialog?.showModal(); return ()=>dialog?.close()},[])
-  return <dialog ref={ref} onCancel={e=>{e.preventDefault();onClose()}} onClick={e=>{if(e.target===e.currentTarget) onClose()}} aria-label={title} className={`m-auto max-h-[94dvh] w-[calc(100%-24px)] ${wide?'max-w-3xl':'max-w-lg'} rounded-[24px] bg-surface text-ink shadow-2xl backdrop:bg-[#211836]/40 backdrop:backdrop-blur-[2px]`}>
+  return <dialog ref={ref} onCancel={e=>{e.preventDefault();onClose()}} onClick={e=>{if(e.target===e.currentTarget) onClose()}} aria-label={title} className={`m-auto max-h-[94dvh] w-[calc(100%-24px)] ${wide?'max-w-3xl':'max-w-lg'} rounded-[24px] bg-surface text-ink shadow-2xl backdrop:bg-ink/40 backdrop:backdrop-blur-[2px]`}>
     <div className="sticky top-0 z-10 flex items-center justify-between gap-2 border-b border-line bg-surface px-5 py-2 sm:px-6"><h2 className={heading}>{title}</h2><button type="button" className={iconButton} aria-label="Close dialog" onClick={onClose}><Icon name="x"/></button></div>
     <div className="p-5 sm:p-6">{children}</div>
   </dialog>
@@ -86,7 +86,7 @@ export function Select({value,onChange,options,label}:{value:string;onChange:(v:
   return <select aria-label={label} value={value} onChange={e=>onChange(e.target.value)} className={input}>{options.map(o=>{const [v,t]=typeof o==='string'?[o,o]:o;return <option key={v} value={v}>{t}</option>})}</select>
 }
 function inline(text:string) {
-  return text.split(/(\*\*[^*]+\*\*|`[^`]+`|\*[^*]+\*|@\[[^\]]+\])/g).map((s,i)=>s.startsWith('**')&&s.endsWith('**')&&s.length>4?<strong key={i}>{s.slice(2,-2)}</strong>:s.startsWith('`')&&s.endsWith('`')&&s.length>2?<code key={i} className="rounded bg-[#ece7f7] px-1">{s.slice(1,-1)}</code>:s.startsWith('@[')&&s.endsWith(']')?<strong key={i} className="text-[#62458f]">@{s.slice(2,-1)}</strong>:s.startsWith('*')&&s.endsWith('*')&&s.length>2?<em key={i}>{s.slice(1,-1)}</em>:<Fragment key={i}>{s}</Fragment>)
+  return text.split(/(\*\*[^*]+\*\*|`[^`]+`|\*[^*]+\*|@\[[^\]]+\])/g).map((s,i)=>s.startsWith('**')&&s.endsWith('**')&&s.length>4?<strong key={i}>{s.slice(2,-2)}</strong>:s.startsWith('`')&&s.endsWith('`')&&s.length>2?<code key={i} className="rounded bg-mist px-1">{s.slice(1,-1)}</code>:s.startsWith('@[')&&s.endsWith(']')?<strong key={i} className="text-brand">@{s.slice(2,-1)}</strong>:s.startsWith('*')&&s.endsWith('*')&&s.length>2?<em key={i}>{s.slice(1,-1)}</em>:<Fragment key={i}>{s}</Fragment>)
 }
 export function Markdown({text}:{text:string}) {
   const blocks=text.split(/\n{2,}/)
@@ -94,11 +94,11 @@ export function Markdown({text}:{text:string}) {
 }
 export function HeroArt() {
   return <svg className="pointer-events-none absolute right-2 top-1/2 hidden w-[40%] max-w-[420px] -translate-y-1/2 overflow-visible md:block" viewBox="0 0 400 194" fill="none" aria-hidden="true">
-    <defs><pattern id="hero-dots" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#9e87ca" opacity=".28"/></pattern><linearGradient id="hero-paper" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stopColor="#fbf8ff"/><stop offset="1" stopColor="#f2ebff"/></linearGradient><filter id="paper-shadow" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="0" dy="9" stdDeviation="11" floodColor="#574280" floodOpacity=".17"/></filter></defs>
-    <ellipse cx="218" cy="104" rx="154" ry="57" transform="rotate(-12 218 104)" stroke="#b09ad9" strokeOpacity=".55"/><ellipse cx="219" cy="105" rx="174" ry="74" transform="rotate(-12 219 105)" stroke="#b09ad9" strokeOpacity=".35"/>
+    <defs><pattern id="hero-dots" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#608e6c" opacity=".28"/></pattern><linearGradient id="hero-paper" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stopColor="#fbfff9"/><stop offset="1" stopColor="#edf7ee"/></linearGradient><filter id="paper-shadow" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="0" dy="9" stdDeviation="11" floodColor="#345e47" floodOpacity=".17"/></filter></defs>
+    <ellipse cx="218" cy="104" rx="154" ry="57" transform="rotate(-12 218 104)" stroke="#89af93" strokeOpacity=".55"/><ellipse cx="219" cy="105" rx="174" ry="74" transform="rotate(-12 219 105)" stroke="#89af93" strokeOpacity=".35"/>
     <path d="M248 14h92v65h-92zM72 114h91v65H72z" fill="url(#hero-dots)"/>
-    <g transform="rotate(12 238 94)" filter="url(#paper-shadow)"><rect x="153" y="43" width="151" height="105" rx="16" fill="#c7b4ec" stroke="#f2eaff"/><rect x="169" y="60" width="25" height="24" rx="7" fill="#e9ddfb"/><path d="M202 69h61m-61 9h39" stroke="#9277c3" strokeOpacity=".51" strokeWidth="4" strokeLinecap="round"/></g>
-    <g transform="rotate(-11 193 106)" filter="url(#paper-shadow)"><rect x="111" y="54" width="161" height="105" rx="16" fill="url(#hero-paper)" stroke="white"/><rect x="125" y="69" width="31" height="31" rx="9" fill="#ded0f6"/><path d="m133 85 5 5 10-11" stroke="#6d53a3" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"/><path d="M166 79h70m-70 11h49" stroke="#ac9bc8" strokeWidth="4" strokeLinecap="round"/><path d="M125 112h126" stroke="#e4dbf1"/><rect x="125" y="123" width="44" height="13" rx="6.5" fill="#d9ebf9"/><rect x="175" y="123" width="30" height="13" rx="6.5" fill="#e5d9f7"/><circle cx="236" cy="131" r="7" fill="#a58ad5"/><circle cx="246" cy="131" r="7" fill="#9dcbb7" stroke="#f6effe" strokeWidth="1.5"/></g>
-    <circle cx="332" cy="112" r="15" fill="#f6d4d0" stroke="#fff1f1"/><path d="M332 106v12m-6-6h12" stroke="#a25f65" strokeWidth="1.7" strokeLinecap="round"/><circle cx="83" cy="58" r="10" fill="#c4ddf5" stroke="#fff"/><path d="m79 58 3 3 5-6" stroke="#577aab" strokeWidth="1.6" strokeLinecap="round"/><path d="M292 28v16m-8-8h16m-209 99v12m-6-6h12" stroke="#9e82cd" strokeWidth="1.5" strokeLinecap="round"/><circle cx="310" cy="151" r="4" fill="#b49adb"/><circle cx="122" cy="37" r="3" fill="#b49adb"/>
+    <g transform="rotate(12 238 94)" filter="url(#paper-shadow)"><rect x="153" y="43" width="151" height="105" rx="16" fill="#aac8a9" stroke="#f0f7ec"/><rect x="169" y="60" width="25" height="24" rx="7" fill="#dcebd8"/><path d="M202 69h61m-61 9h39" stroke="#557e5e" strokeOpacity=".51" strokeWidth="4" strokeLinecap="round"/></g>
+    <g transform="rotate(-11 193 106)" filter="url(#paper-shadow)"><rect x="111" y="54" width="161" height="105" rx="16" fill="url(#hero-paper)" stroke="white"/><rect x="125" y="69" width="31" height="31" rx="9" fill="#d0e8d6"/><path d="m133 85 5 5 10-11" stroke="#3f7455" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"/><path d="M166 79h70m-70 11h49" stroke="#a2bca4" strokeWidth="4" strokeLinecap="round"/><path d="M125 112h126" stroke="#dceadd"/><rect x="125" y="123" width="44" height="13" rx="6.5" fill="#d9ebf9"/><rect x="175" y="123" width="30" height="13" rx="6.5" fill="#d9eddf"/><circle cx="236" cy="131" r="7" fill="#83a47e"/><circle cx="246" cy="131" r="7" fill="#9dcbb7" stroke="#f1fbf2" strokeWidth="1.5"/></g>
+    <circle cx="332" cy="112" r="15" fill="#f6d4d0" stroke="#fff1f1"/><path d="M332 106v12m-6-6h12" stroke="#a25f65" strokeWidth="1.7" strokeLinecap="round"/><circle cx="83" cy="58" r="10" fill="#c4ddf5" stroke="#fff"/><path d="m79 58 3 3 5-6" stroke="#577aab" strokeWidth="1.6" strokeLinecap="round"/><path d="M292 28v16m-8-8h16m-209 99v12m-6-6h12" stroke="#729e7b" strokeWidth="1.5" strokeLinecap="round"/><circle cx="310" cy="151" r="4" fill="#91b49a"/><circle cx="122" cy="37" r="3" fill="#91b49a"/>
   </svg>
 }
