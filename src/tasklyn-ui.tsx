@@ -43,6 +43,7 @@ export const secondary = `${button} border border-line bg-white/75 text-brand ho
 export const ghost = `${button} text-muted hover:bg-[#eeebf7] hover:text-brand`
 export const iconButton = 'inline-flex size-11 shrink-0 items-center justify-center rounded-xl text-muted hover:bg-[#eeebf7] hover:text-brand disabled:opacity-40'
 export const panel = 'rounded-[22px] border border-white bg-surface/85 shadow-[0_4px_18px_#34436b08]'
+export const glassPanel = 'rounded-[22px] border border-white/85 bg-white/40 bg-[linear-gradient(145deg,#ffffff85,transparent_68%)] shadow-[inset_0_1px_0_#ffffffb0,0_8px_24px_#48436d0e] backdrop-blur-xl'
 export const input = 'min-h-11 w-full rounded-xl border border-line bg-white px-3 py-2 text-sm text-ink placeholder:text-muted'
 export const heading = 'text-[19px] font-extrabold tracking-[-.035em] text-ink'
 const portraits = [
