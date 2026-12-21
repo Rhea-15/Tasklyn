@@ -69,13 +69,30 @@ export default function App() {
     change({...issue,status:to,updated:at,history:[...issue.history,{person:me,field:'status',from:issue.status,to,at}]},recipients.map(id=>notice(id,`${person(me)?.name} moved ${issue.title} to ${to}.`,issue)))
     setDialog(null);setToast(`Issue moved to ${to}.`)
   }
+  function mentionedPeople(text:string) {
+    return people.filter(p=>text.includes(`@[${p.name}]`)||new RegExp(`(^|\\s)@${p.name.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}(?=$|[\\s.,!?])`,'i').test(text)).map(p=>p.id)
+  }
   function comment(text:string) {
     if(!issue)return
     const at=now()
-    const mentioned=people.filter(p=>text.includes(`@[${p.name}]`)||new RegExp(`(^|\\s)@${p.name.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}(?=$|[\\s.,!?])`,'i').test(text)).map(p=>p.id)
+    const mentioned=mentionedPeople(text)
     const recipients=[...new Set([...mentioned,...(issue.followers||[])])].filter(id=>id!==me&&project?.members.includes(id))
     change({...issue,updated:at,comments:[...issue.comments,{id:uid(),person:me,text,at}]},recipients.map(id=>notice(id,`${person(me)?.name} ${mentioned.includes(id)?'mentioned you in':'commented on'} ${issue.title}.`,issue)))
     setToast('Comment posted.')
+  }
+  function editComment(id:string,text:string) {
+    const original=issue?.comments.find(c=>c.id===id&&c.person===me)
+    const edited=text.trim()
+    if(!issue||!original||!edited||edited===original.text)return
+    const at=now(),previous=new Set(mentionedPeople(original.text))
+    const added=mentionedPeople(edited).filter(personId=>personId!==me&&!previous.has(personId))
+    change({...issue,updated:at,comments:issue.comments.map(c=>c.id===id?{...c,text:edited,editedAt:at}:c)},added.map(personId=>notice(personId,`${person(me)?.name} mentioned you in ${issue.title}.`,issue)))
+    setToast('Comment updated.')
+  }
+  function deleteComment(id:string) {
+    if(!issue?.comments.some(c=>c.id===id&&c.person===me))return
+    change({...issue,updated:now(),comments:issue.comments.filter(c=>c.id!==id)})
+    setToast('Comment deleted.')
   }
   function applySaved(id:string) {const s=store.saved.find(x=>x.id===id);if(!s)return;setPid(s.project);go('issues');setFilters(s.filters)}
   const currentLabel=issue?.id||(view==='activity'?'Activity':nav.find(n=>n.id===view)?.label)
@@ -107,7 +124,7 @@ export default function App() {
       </header>
       <main className="mx-auto max-w-[1550px] px-3.5 pt-5 pb-8 sm:px-6 xl:px-8 xl:pt-6">
         {storageError&&<p role="alert" className="mb-4 rounded-xl bg-[#fae5e2] p-3 font-bold text-[#803b39]">Browser storage is unavailable. Changes will be lost when you reload.</p>}
-        {issue?<IssueDetail key={issue.id} issue={issue} people={people} person={person} me={me} onBack={()=>{setDetail('');window.scrollTo(0,0)}} onEdit={()=>setDialog('edit')} onAdvance={()=>advance()} onComment={comment} onFollow={()=>{const list=issue.followers||[];change({...issue,followers:list.includes(me)?list.filter(id=>id!==me):[...list,me]})}}/>:
+        {issue?<IssueDetail key={issue.id} issue={issue} people={people} person={person} me={me} onBack={()=>{setDetail('');window.scrollTo(0,0)}} onEdit={()=>setDialog('edit')} onAdvance={()=>advance()} onComment={comment} onEditComment={editComment} onDeleteComment={deleteComment} onFollow={()=>{const list=issue.followers||[];change({...issue,followers:list.includes(me)?list.filter(id=>id!==me):[...list,me]})}}/>:
         view==='projects'?<div className="grid gap-5"><PageTitle title="Projects" description="Manage your workspace projects and their members."><button className={primary} onClick={()=>setDialog('project')}><Icon name="plus" size={17}/>Create Project</button></PageTitle><div className="grid gap-4 lg:grid-cols-2">{accessible.map(p=><article key={p.id} className={`${panel} grid gap-3 p-5`}><div className="flex items-center gap-3"><span className="grid size-11 place-items-center rounded-xl bg-sage font-extrabold text-brand">{p.id}</span><div><h2 className={heading}>{p.name}</h2><p className="text-muted">{p.description}</p></div></div><div className="flex flex-wrap items-center gap-3 text-muted"><AvatarStack ids={p.members} person={person}/><span>{store.issues.filter(i=>i.project===p.id).length} issues</span></div><p className="text-muted"><strong className="text-ink">{person(p.owner)?.name}</strong> · Created {date(p.created)}</p><button className={`${secondary} justify-self-start`} onClick={()=>{selectProject(p.id);go('overview')}}>Open project <Icon name="arrow" size={16}/></button></article>)}</div></div>:
         view==='saved'?<div className="grid gap-5"><PageTitle title="Saved Filters" description="Jump back to the issue views you use most.">{project&&<button className={primary} onClick={()=>setDialog('save')}><Icon name="bookmark" size={16}/>Save Current Filter</button>}</PageTitle><div className="grid gap-4 lg:grid-cols-2">{store.saved.filter(s=>accessible.some(p=>p.id===s.project)).map(s=><article key={s.id} className={`${panel} grid gap-3 p-5`}><div className="flex items-center justify-between gap-3"><h2 className={heading}>{s.name}</h2><span className="rounded-full bg-mint px-2.5 py-1 text-xs font-extrabold text-brand">{store.issues.filter(i=>i.project===s.project&&matches(i,s.filters)).length} matches</span></div><div className="flex flex-wrap gap-2">{Object.entries(s.filters).filter(([,v])=>v).map(([k,v])=><span key={k} className="rounded-md bg-mist px-2 py-1 font-bold text-muted">{k}: {k==='assignee'?person(v)?.name||'Unassigned':v}</span>)}{!Object.values(s.filters).some(Boolean)&&<span className="text-muted">All project issues</span>}</div><div className="flex flex-wrap gap-2"><button className={secondary} onClick={()=>applySaved(s.id)}>Apply filter<Icon name="arrow" size={16}/></button><button className={ghost} onClick={()=>{setStore(x=>({...x,saved:x.saved.filter(f=>f.id!==s.id)}));setToast('Saved filter removed.')}}>Remove</button></div></article>)}</div></div>:
         view==='team'?<div className="grid gap-5"><PageTitle title="Team Members" description="See who works on your projects.">{owner&&<button className={primary} onClick={()=>setDialog('members')}><Icon name="plus" size={17}/>Add Member</button>}</PageTitle><div className={`${panel} overflow-x-auto`} tabIndex={0} role="region" aria-label="Team members"><table className="w-full min-w-[690px] text-left"><thead className="bg-[#e9edf5] text-muted"><tr>{['Name','Email','Role','Projects','Join date'].map(x=><th key={x} className="px-4 py-3">{x}</th>)}</tr></thead><tbody className="divide-y divide-line">{store.people.filter(p=>accessible.some(x=>x.members.includes(p.id))).map(p=><tr key={p.id}><td className="px-4 py-3 font-extrabold"><span className="flex items-center gap-2"><Avatar person={p}/>{p.name}</span></td><td className="px-4 py-3">{p.email}</td><td className="px-4 py-3">{project?.owner===p.id?'Owner':'Member'}</td><td className="px-4 py-3">{accessible.filter(x=>x.members.includes(p.id)).map(x=>x.name).join(', ')}</td><td className="px-4 py-3 whitespace-nowrap">{date(p.joined)}</td></tr>)}</tbody></table></div>{owner&&<button className={`${secondary} justify-self-start`} onClick={()=>setDialog('members')}>Manage project members</button>}</div>:

@@ -1,5 +1,5 @@
-import { useRef, useState } from 'react'
-import { ago, date, exact, imageSizeLimit, imageTypes, labels, nextAction, priorities, stageColors, stages, types, uid, usedDescriptionImages, type Filters, type Issue, type Person, type Project } from './tasklyn'
+import { useId, useRef, useState } from 'react'
+import { ago, date, exact, imageSizeLimit, imageTypes, labels, nextAction, priorities, stageColors, stages, types, uid, usedDescriptionImages, type Comment, type Filters, type Issue, type Person, type Project } from './tasklyn'
 import { Avatar, Field, Icon, Markdown, MarkdownDownload, Modal, PriorityMark, Select, Status, TypeMark, ghost, heading, iconButton, input, panel, primary, secondary } from './tasklyn-ui'
 
 export type Values = Pick<Issue,'title'|'description'|'descriptionImages'|'type'|'priority'|'assignee'|'labels'|'due'>
@@ -101,24 +101,70 @@ export function IssueForm({issue,people,onClose,onSave}:{issue?:Issue;people:Per
   </form></Modal>
 }
 
-export function IssueDetail({issue:i,people,person,me,onBack,onEdit,onAdvance,onComment,onFollow}:{issue:Issue;people:Person[];person:(id:string)=>Person|undefined;me:string;onBack:()=>void;onEdit:()=>void;onAdvance:()=>void;onComment:(text:string)=>void;onFollow:()=>void}) {
-  const [text,setText]=useState('')
+function CommentComposer({people,initial='',onSubmit,onCancel}:{people:Person[];initial?:string;onSubmit:(text:string)=>void;onCancel?:()=>void}) {
+  const editing=!!onCancel
+  const [text,setText]=useState(initial)
   const [caret,setCaret]=useState(0)
   const [active,setActive]=useState(0)
-  const [hide,setHide]=useState(false)
-  const [tab,setTab]=useState<'comments'|'history'>('comments')
+  const [hide,setHide]=useState(true)
+  const listId=useId()
   const ref=useRef<HTMLTextAreaElement>(null)
-  const ix=stages.indexOf(i.status)
   const mention=text.slice(0,caret).match(/(?:^|\s)@([\w.-]*)$/)
   const suggestions=mention&&!hide?people.filter(p=>p.name.toLowerCase().includes(mention[1].toLowerCase())):[]
-  const pick=(p:Person)=>{if(!mention)return;const a=caret-mention[1].length-1;const s=`@[${p.name}] `; setText(text.slice(0,a)+s+text.slice(caret));setCaret(a+s.length);requestAnimationFrame(()=>{ref.current?.focus();ref.current?.setSelectionRange(a+s.length,a+s.length)})}
+  const selected=suggestions.length?active%suggestions.length:0
+  const canSubmit=!!text.trim()&&(!editing||text.trim()!==initial)
+  function pick(p:Person) {
+    if(!mention)return
+    const a=caret-mention[1].length-1, inserted=`@[${p.name}] `
+    setText(text.slice(0,a)+inserted+text.slice(caret))
+    setCaret(a+inserted.length)
+    setHide(true)
+    requestAnimationFrame(()=>{ref.current?.focus();ref.current?.setSelectionRange(a+inserted.length,a+inserted.length)})
+  }
+  return <form className="relative grid min-w-0 flex-1 gap-2" onSubmit={e=>{e.preventDefault();if(canSubmit){onSubmit(text.trim());if(!editing){setText('');setCaret(0);setHide(true)}}}}>
+    <textarea autoFocus={editing} ref={ref} className={`${input} resize-y`} rows={3} aria-label={editing?'Edit comment':'Write a comment'} aria-autocomplete="list" aria-controls={suggestions.length?listId:undefined} aria-activedescendant={suggestions.length?`${listId}-${selected}`:undefined} placeholder="Write a comment… Type @ to mention someone." value={text}
+      onChange={e=>{setText(e.target.value);setCaret(e.target.selectionStart);setActive(0);setHide(false)}}
+      onClick={e=>{setCaret(e.currentTarget.selectionStart);setHide(false)}}
+      onKeyUp={e=>setCaret(e.currentTarget.selectionStart)}
+      onKeyDown={e=>{
+        if(suggestions.length&&(e.key==='ArrowDown'||e.key==='ArrowUp')){e.preventDefault();setActive((selected+(e.key==='ArrowDown'?1:-1)+suggestions.length)%suggestions.length)}
+        else if(suggestions.length&&e.key==='Enter'){e.preventDefault();pick(suggestions[selected])}
+        else if(e.key==='Escape'){if(suggestions.length)setHide(true);else onCancel?.()}
+      }}/>
+    {suggestions.length>0&&<ul id={listId} role="listbox" aria-label="Mention a teammate" className="absolute top-14 z-10 grid max-h-56 w-full max-w-64 overflow-y-auto rounded-xl border border-line bg-white p-1 shadow-lg">{suggestions.map((p,k)=><li key={p.id} id={`${listId}-${k}`} role="option" aria-selected={k===selected} className={`${ghost} cursor-pointer justify-start ${k===selected?'bg-mint':''}`} onMouseDown={e=>e.preventDefault()} onClick={()=>pick(p)}><Avatar person={p} size={24}/>{p.name}</li>)}</ul>}
+    <div className="flex flex-wrap items-center justify-between gap-2"><p className="text-muted">Markdown supported</p><div className="flex flex-wrap gap-2">{editing&&<button type="button" className={secondary} onClick={onCancel}>Cancel</button>}<button className={primary} disabled={!canSubmit}><Icon name={editing?'check':'send'} size={16}/>{editing?'Save Changes':'Send'}</button></div></div>
+  </form>
+}
+
+function CommentItem({comment:c,author,own,people,onEdit,onDelete}:{comment:Comment;author?:Person;own:boolean;people:Person[];onEdit:(text:string)=>void;onDelete:()=>void}) {
+  const [editing,setEditing]=useState(false)
+  const editButton=useRef<HTMLButtonElement>(null)
+  function stopEditing() {setEditing(false);requestAnimationFrame(()=>editButton.current?.focus())}
+  return <article className="flex gap-3 border-b border-line pb-3">
+    <Avatar person={author}/>
+    <div className="min-w-0 flex-1">
+      <div className="mb-1 flex flex-wrap items-center justify-between gap-x-3">
+        <div className="flex flex-wrap items-center gap-x-2"><strong>{author?.name||'Teammate'}</strong><time className="text-muted" dateTime={c.at} title={exact(c.at)}>{ago(c.at)}</time>{c.editedAt&&<time className="text-muted" dateTime={c.editedAt} title={`Edited ${exact(c.editedAt)}`}>· edited</time>}</div>
+        {own&&!editing&&<div className="flex flex-wrap gap-0.5"><button ref={editButton} type="button" className={ghost} aria-label="Edit comment" onClick={()=>setEditing(true)}>Edit</button><button type="button" className={`${ghost} text-[#943b36] hover:bg-[#fbe9e6] hover:text-[#79312c]`} aria-label="Delete comment" onClick={onDelete}>Delete</button></div>}
+      </div>
+      {own&&editing?<CommentComposer initial={c.text} people={people} onCancel={stopEditing} onSubmit={text=>{onEdit(text);stopEditing()}}/>:<Markdown text={c.text}/>}
+    </div>
+  </article>
+}
+
+export function IssueDetail({issue:i,people,person,me,onBack,onEdit,onAdvance,onComment,onEditComment,onDeleteComment,onFollow}:{issue:Issue;people:Person[];person:(id:string)=>Person|undefined;me:string;onBack:()=>void;onEdit:()=>void;onAdvance:()=>void;onComment:(text:string)=>void;onEditComment:(id:string,text:string)=>void;onDeleteComment:(id:string)=>void;onFollow:()=>void}) {
+  const [tab,setTab]=useState<'comments'|'history'>('comments')
+  const [pendingDelete,setPendingDelete]=useState('')
+  const commentsButton=useRef<HTMLButtonElement>(null)
+  const ix=stages.indexOf(i.status)
   const properties=[['Status',<Status value={i.status}/>],['Priority',<PriorityMark value={i.priority}/>],['Assignee',<span className="inline-flex items-center gap-1.5"><Avatar person={person(i.assignee)} size={24}/>{person(i.assignee)?.name||'Unassigned'}</span>],['Due date',date(i.due)],['Created by',person(i.author)?.name||'Teammate'],['Created',date(i.created)],['Last updated',date(i.updated)]]
   return <div className="grid gap-5"><div><button className={`${ghost} -ml-3`} onClick={onBack}><Icon name="chevron" className="rotate-180" size={16}/>Back</button></div><PageTitle title={i.title} description={`${i.id} · Issue details`}><div className="flex flex-wrap gap-2"><button className={secondary} aria-pressed={i.followers?.includes(me)||false} onClick={onFollow}><Icon name="bell" size={17}/>{i.followers?.includes(me)?'Following':'Follow'}</button><button className={secondary} onClick={onEdit}><Icon name="edit" size={17}/>Edit Issue</button></div></PageTitle>
     <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_330px]">
       <div className="grid min-w-0 gap-5"><section className={`${panel} min-w-0 p-5`}><div className="mb-4 flex flex-wrap gap-2"><TypeMark value={i.type}/>{i.labels.map(l=><span key={l} className="rounded-md bg-sage px-2 py-1 text-xs font-extrabold text-brand">{l}</span>)}</div><div className="mb-2 flex flex-wrap items-center justify-between gap-2"><h2 className={heading}>Description</h2><MarkdownDownload text={i.description} images={i.descriptionImages} name={`${i.id}-description`}/></div>{i.description?<Markdown text={i.description} images={i.descriptionImages||{}}/>:<p className="text-muted">No description provided.</p>}</section>
-      <section className={`${panel} p-5`}><div role="group" aria-label="Collaboration view" className="mb-4 flex flex-wrap gap-2 border-b border-line pb-3"><button className={tab==='comments'?primary:ghost} aria-pressed={tab==='comments'} onClick={()=>setTab('comments')}><Icon name="message" size={16}/>Comments ({i.comments.length})</button><button className={tab==='history'?primary:ghost} aria-pressed={tab==='history'} onClick={()=>setTab('history')}><Icon name="clock" size={16}/>Activity History</button></div>
-      {tab==='comments'?<><div className="grid gap-4">{i.comments.length?i.comments.map(c=><article key={c.id} className="flex gap-3 border-b border-line pb-3"><Avatar person={person(c.person)}/><div className="min-w-0"><div className="mb-1 flex flex-wrap items-center gap-x-2"><strong>{person(c.person)?.name||'Teammate'}</strong><time className="text-muted" dateTime={c.at} title={exact(c.at)}>{ago(c.at)}</time></div><Markdown text={c.text}/></div></article>):<p className="text-muted">No comments yet. Start the conversation below.</p>}</div>
-      <form className="mt-4 flex items-start gap-2.5" onSubmit={e=>{e.preventDefault();if(text.trim()){onComment(text.trim());setText('');setCaret(0)}}}><Avatar person={person(me)}/><div className="relative grid min-w-0 flex-1 gap-2"><textarea ref={ref} className={`${input} resize-y`} rows={3} aria-label="Write a comment" aria-autocomplete="list" aria-controls={suggestions.length?'mention-list':undefined} placeholder="Write a comment… Type @ to mention someone." value={text} onChange={e=>{setText(e.target.value);setCaret(e.target.selectionStart);setActive(0);setHide(false)}} onClick={e=>{setCaret(e.currentTarget.selectionStart);setHide(false)}} onKeyUp={e=>setCaret(e.currentTarget.selectionStart)} onKeyDown={e=>{if(!suggestions.length)return;if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();setActive((active+(e.key==='ArrowDown'?1:-1)+suggestions.length)%suggestions.length)}else if(e.key==='Enter'){e.preventDefault();pick(suggestions[active%suggestions.length])}else if(e.key==='Escape'){setHide(true)}}}/>{suggestions.length>0&&<div id="mention-list" className="absolute top-14 z-10 grid max-h-56 w-full max-w-64 overflow-y-auto rounded-xl border border-line bg-white p-1 shadow-lg">{suggestions.map((p,k)=><button type="button" key={p.id} className={`${ghost} justify-start ${k===active?'bg-mint':''}`} onClick={()=>pick(p)}><Avatar person={p} size={24}/>{p.name}</button>)}</div>}<div className="flex flex-wrap items-center justify-between gap-2"><p className="text-muted">Markdown supported</p><button className={primary} disabled={!text.trim()}><Icon name="send" size={16}/>Send</button></div></div></form></>:<div className="max-h-[34rem] overflow-y-auto">{i.history.length?<ol className="ml-3 grid gap-4 border-l border-line py-1">{[...i.history].sort((a,b)=>a.at.localeCompare(b.at)).map((h,k)=><li key={k} className="-ml-3 flex items-start gap-2.5"><Avatar person={person(h.person)} size={25}/><div className="min-w-0 break-words"><p><strong>{person(h.person)?.name||'Teammate'}</strong> changed <strong>{h.field}</strong> from <span className="text-muted">{h.from}</span> to <strong>{h.to}</strong>.</p><time className="text-muted" dateTime={h.at}>{exact(h.at)}</time></div></li>)}</ol>:<p className="text-muted">No field changes have been recorded yet.</p>}</div>}
+      <section className={`${panel} p-5`}><div role="group" aria-label="Collaboration view" className="mb-4 flex flex-wrap gap-2 border-b border-line pb-3"><button ref={commentsButton} className={tab==='comments'?primary:ghost} aria-pressed={tab==='comments'} onClick={()=>setTab('comments')}><Icon name="message" size={16}/>Comments ({i.comments.length})</button><button className={tab==='history'?primary:ghost} aria-pressed={tab==='history'} onClick={()=>setTab('history')}><Icon name="clock" size={16}/>Activity History</button></div>
+      {tab==='comments'?<><div className="grid gap-4">{i.comments.length?i.comments.map(c=><CommentItem key={c.id} comment={c} author={person(c.person)} own={c.person===me} people={people} onEdit={text=>onEditComment(c.id,text)} onDelete={()=>setPendingDelete(c.id)}/>):<p className="text-muted">No comments yet. Start the conversation below.</p>}</div>
+      <div className="mt-4 flex items-start gap-2.5"><Avatar person={person(me)}/><CommentComposer people={people} onSubmit={onComment}/></div></>:<div className="max-h-[34rem] overflow-y-auto">{i.history.length?<ol className="ml-3 grid gap-4 border-l border-line py-1">{[...i.history].sort((a,b)=>a.at.localeCompare(b.at)).map((h,k)=><li key={k} className="-ml-3 flex items-start gap-2.5"><Avatar person={person(h.person)} size={25}/><div className="min-w-0 break-words"><p><strong>{person(h.person)?.name||'Teammate'}</strong> changed <strong>{h.field}</strong> from <span className="text-muted">{h.from}</span> to <strong>{h.to}</strong>.</p><time className="text-muted" dateTime={h.at}>{exact(h.at)}</time></div></li>)}</ol>:<p className="text-muted">No field changes have been recorded yet.</p>}</div>}
+      {pendingDelete&&<Modal title="Delete comment?" onClose={()=>setPendingDelete('')}><p className="mb-5 text-muted">This will permanently remove your comment from the thread.</p><div className="flex flex-wrap justify-end gap-2"><button autoFocus type="button" className={secondary} onClick={()=>setPendingDelete('')}>Cancel</button><button type="button" className={`${primary} bg-[#943b36]! hover:bg-[#79312c]!`} onClick={()=>{onDeleteComment(pendingDelete);setPendingDelete('');requestAnimationFrame(()=>commentsButton.current?.focus())}}>Delete Comment</button></div></Modal>}
       </section></div><aside className="grid gap-5 max-xl:row-start-1"><section className={`${panel} p-5`}><h2 className={heading}>Workflow</h2><ol className="my-4 grid gap-2 sm:grid-cols-4 xl:grid-cols-1">{stages.map((s,k)=><li key={s} aria-current={k===ix?'step':undefined} className={`flex items-center gap-2 rounded-lg px-2 py-2 font-bold ${k===ix?'bg-mint text-brand':'text-muted'}`}><span className="size-2.5 rounded-full" style={{background:stageColors[k]}}/>{s}{k===ix&&<Icon name="check" size={14}/>}</li>)}</ol><button className={`${primary} w-full`} onClick={onAdvance}>{nextAction[ix]}<Icon name="arrow" size={16}/></button></section>
       <section className={`${panel} p-5`}><div className="mb-2 flex items-center justify-between"><h2 className={heading}>Properties</h2><button className={iconButton} aria-label="Edit issue properties" onClick={onEdit}><Icon name="edit" size={17}/></button></div><dl className="divide-y divide-line">{properties.map(([key,val])=><div key={String(key)} className="flex items-center justify-between gap-2 py-2.5"><dt className="font-bold text-muted">{key}</dt><dd className="text-right font-bold">{val}</dd></div>)}</dl></section></aside>
     </div></div>
