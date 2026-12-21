@@ -1,6 +1,19 @@
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap');
 @import 'tailwindcss';
 
+@theme {
+  --font-sans: 'Manrope', ui-sans-serif, system-ui, sans-serif;
+  --color-canvas: #edf0f7;
+  --color-ink: #25283a;
+  --color-muted: #586176;
+  --color-line: #dce2ec;
+  --color-brand: #302454;
+  --color-surface: #f8fafd;
+}
+
 @layer base {
+  body { @apply bg-canvas font-sans text-ink text-sm; }
+  button:not(:disabled), select { cursor: pointer; }
   html {
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
