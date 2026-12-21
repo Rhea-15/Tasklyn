@@ -7,7 +7,19 @@ export type Priority = typeof priorities[number]
 export type Kind = typeof types[number]
 export type Change = { person: string; field: string; from: string; to: string; at: string }
 export type Comment = { id: string; person: string; text: string; at: string }
-export type Issue = { id: string; project: string; title: string; description: string; type: Kind; priority: Priority; status: Stage; assignee: string; labels: string[]; due: string; created: string; updated: string; author: string; comments: Comment[]; history: Change[]; followers?: string[] }
+export type DescriptionImages = Record<string, string>
+export type Issue = { id: string; project: string; title: string; description: string; descriptionImages?: DescriptionImages; type: Kind; priority: Priority; status: Stage; assignee: string; labels: string[]; due: string; created: string; updated: string; author: string; comments: Comment[]; history: Change[]; followers?: string[] }
+export const imageTypes = ['image/png', 'image/jpeg', 'image/gif', 'image/webp']
+export const imageSizeLimit = 512 * 1024
+export function usedDescriptionImages(text: string, images?: DescriptionImages): DescriptionImages {
+  return Object.fromEntries(Object.entries(images || {}).filter(([id]) => text.includes(`(attachment:${id})`)))
+}
+export function exportDescription(text: string, images?: DescriptionImages): string {
+  return text.replace(/(!\[[^\]\n]*\]\()attachment:([a-z0-9-]+)(\))/gi, (match, start, id, end) => {
+    const src = images?.[id]
+    return src ? `${start}${src}${end}` : match
+  })
+}
 export type Person = { id: string; name: string; email: string; joined: string }
 export type Project = { id: string; name: string; description: string; owner: string; members: string[]; created: string }
 export type Filters = { query: string; status: string; priority: string; assignee: string; label: string; type: string }

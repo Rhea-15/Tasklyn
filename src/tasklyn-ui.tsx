@@ -1,5 +1,5 @@
-import { Fragment, useEffect, useRef, type ReactNode } from 'react'
-import { priorities, stageColors, stages, type Kind, type Person, type Priority, type Stage } from './tasklyn'
+import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react'
+import { exportDescription, priorities, stageColors, stages, type DescriptionImages, type Kind, type Person, type Priority, type Stage } from './tasklyn'
 
 const paths: Record<string,string> = {
   grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
@@ -32,6 +32,8 @@ const paths: Record<string,string> = {
   message:'M4 4h16v13H9l-5 4z',
   filter:'M4 6h16M7 12h10m-7 6h4',
   send:'m22 2-7 20-4-9-9-4 20-7ZM22 2 11 13',
+  image:'M4 4h16v16H4zM4 17l5-5 4 4 3-3 4 4M15.5 8.5h.01',
+  download:'M12 3v12m-4-4 4 4 4-4M4 16v4h16v-4',
   layers:'m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5m-18 4 9 5 9-5',
 }
 export function Icon({name,size=19,className=''}:{name:string;size?:number;className?:string}) {
@@ -85,12 +87,44 @@ export function Field({label,children}:{label:string;children:ReactNode}) {
 export function Select({value,onChange,options,label}:{value:string;onChange:(v:string)=>void;options:(string|[string,string])[];label?:string}) {
   return <select aria-label={label} value={value} onChange={e=>onChange(e.target.value)} className={input}>{options.map(o=>{const [v,t]=typeof o==='string'?[o,o]:o;return <option key={v} value={v}>{t}</option>})}</select>
 }
-function inline(text:string) {
-  return text.split(/(\*\*[^*]+\*\*|`[^`]+`|\*[^*]+\*|@\[[^\]]+\])/g).map((s,i)=>s.startsWith('**')&&s.endsWith('**')&&s.length>4?<strong key={i}>{s.slice(2,-2)}</strong>:s.startsWith('`')&&s.endsWith('`')&&s.length>2?<code key={i} className="rounded bg-mist px-1">{s.slice(1,-1)}</code>:s.startsWith('@[')&&s.endsWith(']')?<strong key={i} className="text-brand">@{s.slice(2,-1)}</strong>:s.startsWith('*')&&s.endsWith('*')&&s.length>2?<em key={i}>{s.slice(1,-1)}</em>:<Fragment key={i}>{s}</Fragment>)
+function MarkdownImage({src,alt}:{src?:string;alt:string}) {
+  const [failed,setFailed]=useState(false)
+  if(!src||failed)return <span className="my-2 inline-flex max-w-full items-center gap-2 rounded-lg border border-line bg-mist p-3 text-muted"><Icon name="image" size={17}/>Image unavailable{alt?`: ${alt}`:''}</span>
+  return <img className="my-2 block h-auto max-h-[32rem] max-w-full rounded-xl border border-line object-contain" src={src} alt={alt} loading="lazy" referrerPolicy="no-referrer" onError={()=>setFailed(true)}/>
 }
-export function Markdown({text}:{text:string}) {
-  const blocks=text.split(/\n{2,}/)
-  return <div className="grid gap-3 whitespace-pre-wrap break-words leading-relaxed">{blocks.map((block,i)=><div key={i}>{block.split('\n').map((line,j)=>/^#{1,3} /.test(line)?<div key={j} className="mb-1 font-extrabold">{inline(line.replace(/^#+ /,''))}</div>:line.startsWith('- ')?<div key={j} className="pl-2">• {inline(line.slice(2))}</div>:<div key={j}>{inline(line)||<br/>}</div>)}</div>)}</div>
+function inline(text:string, images?:DescriptionImages) {
+  return text.split(/(`[^`]+`|!\[[^\]]*\]\((?:<[^>]+>|[^)\s]+)\)|\*\*[^*]+\*\*|\*[^*]+\*|@\[[^\]]+\])/g).map((s,i)=>{
+    const image=images&&s.match(/^!\[([^\]]*)\]\(<?([^>]+?)>?\)$/)
+    if(image){
+      const [,alt,url]=image
+      const resolved=url.startsWith('attachment:')?images[url.slice(11)]:url
+      const src=resolved&&(/^(https?:\/\/)/i.test(resolved)||/^data:image\/(?:png|jpeg|gif|webp);base64,[a-z0-9+/=]+$/i.test(resolved))?resolved:undefined
+      return <MarkdownImage key={`${i}-${url}`} src={src} alt={alt}/>
+    }
+    return s.startsWith('**')&&s.endsWith('**')&&s.length>4?<strong key={i}>{s.slice(2,-2)}</strong>:s.startsWith('`')&&s.endsWith('`')&&s.length>2?<code key={i} className="rounded bg-mist px-1">{s.slice(1,-1)}</code>:s.startsWith('@[')&&s.endsWith(']')?<strong key={i} className="text-brand">@{s.slice(2,-1)}</strong>:s.startsWith('*')&&s.endsWith('*')&&s.length>2?<em key={i}>{s.slice(1,-1)}</em>:<Fragment key={i}>{s}</Fragment>
+  })
+}
+export function Markdown({text,images}:{text:string;images?:DescriptionImages}) {
+  const blocks=text.split(/(```[^\n]*\n[\s\S]*?\n```)/g)
+  return <div className="grid gap-3 whitespace-pre-wrap break-words leading-relaxed">{blocks.flatMap((part,i)=>part.startsWith('```')&&part.endsWith('```')?<pre key={i} className="overflow-x-auto rounded-lg border border-line bg-mist p-3"><code>{part.slice(part.indexOf('\n')+1,-4)}</code></pre>:part.split(/\n{2,}/).filter(block=>block.trim()).map((block,k)=><div key={`${i}-${k}`}>{block.split('\n').map((line,j)=>{
+    const hx=line.match(/^(#{1,3}) (.+)$/)
+    if(hx){const Tag=hx[1].length===1?'h3':hx[1].length===2?'h4':'h5';return <Tag key={j} className={`${hx[1].length===1?'text-xl':hx[1].length===2?'text-lg':'text-base'} mb-1 font-extrabold`}>{inline(hx[2],images)}</Tag>}
+    return line.startsWith('- ')?<div key={j} className="pl-2">• {inline(line.slice(2),images)}</div>:<div key={j}>{line?inline(line,images):<br/>}</div>
+  })}</div>))}</div>
+}
+export function MarkdownDownload({text,images,name='description'}:{text:string;images?:DescriptionImages;name?:string}) {
+  function download() {
+    const blob=new Blob([exportDescription(text,images)],{type:'text/markdown;charset=utf-8'})
+    const url=URL.createObjectURL(blob)
+    const link=document.createElement('a')
+    link.href=url
+    link.download=`${name}.md`
+    document.body.append(link)
+    link.click()
+    link.remove()
+    window.setTimeout(()=>URL.revokeObjectURL(url),1000)
+  }
+  return <button type="button" className={ghost} disabled={!text.trim()} onClick={download}><Icon name="download" size={17}/>Download .md</button>
 }
 export function HeroArt() {
   return <svg className="pointer-events-none absolute right-2 top-1/2 hidden w-[40%] max-w-[420px] -translate-y-1/2 overflow-visible md:block" viewBox="0 0 400 194" fill="none" aria-hidden="true">

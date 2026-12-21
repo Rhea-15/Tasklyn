@@ -49,7 +49,7 @@ export default function App() {
     const at=now()
     if(dialog==='edit'&&issue){
       const display=(key:keyof Values,val:Values[keyof Values])=>key==='assignee'?person(String(val))?.name||'Unassigned':Array.isArray(val)?val.join(', ')||'None':String(val)||'None'
-      const history=(Object.keys(v) as (keyof Values)[]).filter(k=>JSON.stringify(v[k])!==JSON.stringify(issue[k])).map(k=>({person:me,field:k==='due'?'due date':k,from:display(k,issue[k]),to:display(k,v[k]),at}))
+      const history=(Object.keys(v) as (keyof Values)[]).filter(k=>k!=='descriptionImages'&&JSON.stringify(v[k])!==JSON.stringify(issue[k])).map(k=>({person:me,field:k==='due'?'due date':k,from:display(k,issue[k]),to:display(k,v[k]),at}))
       if(history.length)change({...issue,...v,updated:at,history:[...issue.history,...history]},v.assignee&&v.assignee!==me&&v.assignee!==issue.assignee?[notice(v.assignee,`${person(me)?.name} assigned ${issue.title} to you.`,issue)]:[])
       setToast(history.length?'Issue updated.':'No changes to save.')
     }else{
