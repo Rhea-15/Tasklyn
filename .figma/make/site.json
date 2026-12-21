@@ -1,1 +1,10 @@
-{}
+{
+  "description": "A collaborative issue tracker for small software teams to manage projects, bugs, tasks, workflows, comments, and activity in one organized workspace.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
