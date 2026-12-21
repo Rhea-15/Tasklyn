@@ -43,9 +43,10 @@ export function matches(i: Issue, f: Filters) {
     (!f.status || i.status === f.status) && (!f.priority || i.priority === f.priority) &&
     (!f.assignee || i.assignee === (f.assignee === 'unassigned' ? '' : f.assignee)) && (!f.label || i.labels.includes(f.label)) && (!f.type || i.type === f.type)
 }
+const defaultOwnerName = 'Aditi Sharma'
 export function seed(): Store {
   const before = (hours: number) => new Date(Date.now()-hours*3600000).toISOString()
-  const people = ['Alex Morgan','Asha Patel','Rhea Kim','Daniel Brooks','Maya Chen'].map((name,k)=>({id:['alex','asha','rhea','daniel','maya'][k], name,email:`${name.toLowerCase().replace(' ','.')}@paperpillar.io`,joined:relativeDay(-92+k*3)}))
+  const people = [defaultOwnerName,'Asha Patel','Rhea Kim','Daniel Brooks','Maya Chen'].map((name,k)=>({id:['alex','asha','rhea','daniel','maya'][k], name,email:k===0?'alex.morgan@paperpillar.io':`${name.toLowerCase().replace(' ','.')}@paperpillar.io`,joined:relativeDay(-92+k*3)}))
   const projects = [
     {id:'PP',name:'Paperpillar',description:'Fintech Web Application',owner:'alex',members:people.map(p=>p.id),created:relativeDay(-90)},
     {id:'DS',name:'Design System',description:'Shared components and design foundations',owner:'maya',members:['alex','maya','rhea'],created:relativeDay(-35)},
@@ -65,6 +66,12 @@ export function seed(): Store {
   ]}
 }
 export function load(): Store {
-  try { const raw = localStorage.getItem('tasklyn-workspace-v1'); if(raw) return JSON.parse(raw) as Store } catch {}
+  try {
+    const raw = localStorage.getItem('tasklyn-workspace-v1')
+    if(raw) {
+      const store = JSON.parse(raw) as Store
+      return {...store, people:store.people.map(p=>p.id==='alex'&&p.name==='Alex Morgan'?{...p,name:defaultOwnerName}:p)}
+    }
+  } catch {}
   return seed()
 }
