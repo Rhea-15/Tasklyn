@@ -1,0 +1,4 @@
+{$DOMAIN::80} {
+  reverse_proxy web:80
+}
+

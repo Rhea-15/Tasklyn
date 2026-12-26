@@ -57,7 +57,7 @@ const portraits = [
 ]
 export function Avatar({person,size=32}:{person?:Person;size?:number}) {
   if (!person) return <span title="Unassigned" className="inline-grid shrink-0 place-items-center rounded-full bg-mist text-muted" style={{width:size,height:size}}><Icon name="user" size={size*.54}/></span>
-  const known = ['alex','asha','rhea','daniel','maya'].indexOf(person.id)
+  const known = ['owner@tasklyn.demo','member@tasklyn.demo','rhea@tasklyn.demo','daniel@tasklyn.demo','maya@tasklyn.demo'].indexOf(person.email.toLowerCase())
   if(known<0) return <span title={person.name} className="inline-grid shrink-0 place-items-center rounded-full bg-sage text-xs font-extrabold text-brand" style={{width:size,height:size}}>{person.name.split(' ').slice(0,2).map(x=>x[0]).join('')}</span>
   const [bg,skin,hair,shirt] = portraits[known]
   return <svg role="img" aria-label={person.name} width={size} height={size} viewBox="0 0 40 40" className="shrink-0 rounded-full"><title>{person.name}</title><path fill={bg} d="M0 0h40v40H0z"/><circle cx="29" cy="10" r="7" fill="white" opacity=".2"/><path fill={hair} d={known===1||known===2||known===4?'M10 17c0-14 21-15 21 0l2 16H8Z':'M10 18c-2-12 12-16 17-11 4 1 5 6 3 12Z'}/><path fill={shirt} d="M3 40c1-8 8-13 17-13s16 5 17 13Z"/><path fill={skin} d="M16 23h8v8q-4 4-8 0Z"/><ellipse fill={skin} cx="20" cy="18" rx="8.4" ry="10"/><path fill={hair} d={known===3?'M11 16q1-13 15-9l4 7q-6-3-13-3l-5 7Z':'M11 17q-1-11 10-12 9 1 9 13l-3-3q-6 0-9-5-2 5-7 7Z'}/><path stroke="#513931" strokeWidth="1.1" strokeLinecap="round" d="M16.5 18h.2m6.5 0h.2M18 23q2 1 4 0" fill="none"/></svg>

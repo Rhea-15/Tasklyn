@@ -1,21 +1,29 @@
+# Dependencies & build output
 node_modules/
+**/node_modules/
 dist/
+**/dist/
 build/
+**/build/
+coverage/
 .cache/
-.env*
 .vite/
 vite.config.*.timestamp-*
 *.tsbuildinfo
+
+# Environment & secrets (keep .env.example templates)
+.env
+.env.*
+**/.env
+**/.env.*
+!.env.example
+!**/.env.example
+*.pem
+*.key
+
+# Database backups & logs
+*.sql
 *-debug.log*
 logs/
 *.log
-.claude-replay.*
 .tmp-*
-/.figma/design-context/
-
-# Platform-managed agentplat state, not project source. In the
-# client-initiated single-repo workspace layout (make's `Path: "."` spec) the
-# repo root IS the workspace root, so these land inside this repo rather than
-# beside it.
-/.plugins/
-/.opencode-skills/
