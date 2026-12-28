@@ -35,3 +35,8 @@
 - Added `PATCH /api/auth/me`, `DELETE /api/projects/:projectId`, `POST /api/projects/join` (join by Project ID), `UserRole` (`MEMBER`/`ADMIN`) on registration, and [SettingsView.tsx](file:///f:/Tasklyn/src/components/SettingsView.tsx) (profile, inline project details, labels, danger zone).
 - Added optimistic concurrency (`expectedUpdatedAt`) on issue updates, compression, global + auth rate limiting, `/api/health` + `/api/ready` probes, and `trust proxy`.
 - Built and verified the multi-container AWS/Docker stack (`docker-compose.aws.yml`, `Caddyfile`, `nginx.conf`, `Dockerfile.frontend`, `backend/Dockerfile` with `migrator` + lean `runner` stages, and `DEPLOY_AWS.md`).
+
+## Phase 10: Live AWS EC2 Deployment — Completed
+- Launched Ubuntu 26.04 `t3.micro` EC2 instance (`13.127.30.162`) with `20 GiB gp3` storage, `2 GiB` swap, and DuckDNS domain (`tasklyn.duckdns.org`).
+- Pushed `tasklyn-api`, `tasklyn-migrator`, and `tasklyn-web` images to GHCR (`ghcr.io/rhea-15/*`).
+- Deployed full Docker Compose stack (`postgres`, `migrate`, `api`, `web`, `caddy`) on EC2, applied migrations, seeded demo accounts, and verified live HTTPS at `https://tasklyn.duckdns.org`.

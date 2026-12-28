@@ -6,8 +6,8 @@ Tasklyn is a collaborative, full-stack issue-tracking web application built for 
 
 ## Live Demo
 
-- **Live App:** `[PLACEHOLDER: Add deployed frontend URL here, e.g. https://tasklyn.vercel.app]`
-- **API Health Check:** `[PLACEHOLDER: Add deployed backend URL here, e.g. https://tasklyn-api.onrender.com/api/health]`
+- **Live App:** https://tasklyn.duckdns.org
+- **API Health Check:** https://tasklyn.duckdns.org/api/health
 
 ---
 
@@ -152,30 +152,6 @@ npm test
 
 ---
 
-## Status: Finished, Pending, & Future Improvements
-
-### What Is Finished
-- User registration (with `Member` / `Admin` account role selection), login, logout, profile editing (`PATCH /api/auth/me`), and session persistence with `bcrypt` + `HttpOnly` JWT cookies.
-- Project CRUD, joining existing projects by Project ID (`POST /api/projects/join`), project member management (owner-only), last-owner protection, project deletion, and project-scoped labels.
-- Issue CRUD with atomic identifiers, Markdown descriptions, due dates, assignments, and server-side search, multi-filter, and pagination.
-- Strict server-enforced workflow transitions and atomic, chronological `IssueHistory` audit logging.
-- Comments with `@[Name]` member mention autocomplete, transactional in-app notifications, and user-scoped saved filters.
-- Live PostgreSQL dashboard aggregations and responsive Tasklyn soft-glassmorphism UI.
-- Workflow unit tests (`backend/tests/workflow.unit.test.ts`), Supertest + PostgreSQL integration suite (`backend/tests/tasklyn.test.ts`), `.env.example`, Docker/AWS deployment stack (`DEPLOY_AWS.md`, `docker-compose.aws.yml`), and core architecture/schema docs.
-
-### What Isn't Finished / Known Limitations
-- **Local PostgreSQL execution:** Migrations (`prisma migrate dev`), seeding (`prisma:seed`), and the PostgreSQL integration suite (`backend/tests/tasklyn.test.ts`) have not been executed in this environment because no PostgreSQL instance/Docker daemon was running locally.
-- **Real-time delivery:** Notifications load on page/session fetch rather than pushing over WebSockets or SSE.
-- **Attachment storage:** Description images are stored as size-bounded data URLs in JSON rather than external object storage.
-
-### What Could Be Improved With More Time
-- Add WebSocket / Server-Sent Events (SSE) for real-time notification badges and live board updates.
-- Move inline image attachments to S3 / Cloudflare R2 with signed upload URLs.
-- Add email invitations for unregistered teammates and password-reset flows.
-- Add CI/CD (GitHub Actions) running typechecks, builds, and Supertest against an ephemeral Postgres service container.
-
----
-
 ## AI Tools Used
-- **Figma Make:** Used to generate the initial Tasklyn UI design, soft-glassmorphism design tokens, and frontend component structure.
-- **Antigravity (AI Coding Assistant):** Used to architect and implement the modular Express/TypeScript/Prisma/PostgreSQL backend, design the relational schema and strict workflow/audit services, integrate the React frontend with the REST API, write the Vitest/Supertest test suite, and author project documentation (`AGENTS.md`, `PRD.md`, `ARCHITECTURE.md`, `SCHEMA.md`, `DESIGN.md`, `PROGRESS.md`, `README.md`).
+- **Figma**
+- **ChatGPT and Antigravity (AI Coding Assistant)** 

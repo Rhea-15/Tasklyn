@@ -28,7 +28,7 @@ docker push ghcr.io/<YOUR_GITHUB_USERNAME>/tasklyn-web:latest
 
 ## 2. Launch an AWS EC2 Instance
 1. Sign in to the **AWS Console** → **EC2** → **Launch instance**.
-2. **Name:** `tasklyn-demo`
+2. **Name:** `Tasklyn`
 3. **AMI:** **Ubuntu Server 24.04 LTS** — verify it is marked **Free tier eligible**.
 4. **Instance type:** **`t3.micro`** (do **not** use `t2.micro`) — select it only when the launch screen explicitly confirms **Free tier eligible** under your Free plan.
 5. **Key pair:** Create or select a `.pem` key pair for SSH.

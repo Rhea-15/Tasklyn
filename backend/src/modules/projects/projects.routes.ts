@@ -1,4 +1,6 @@
 import { Router } from 'express'
+import rateLimit from 'express-rate-limit'
+import { env } from '../../config/env.js'
 import { authenticate } from '../../middleware/authenticate.js'
 import { requireProjectMember } from '../../middleware/authorize.js'
 import { validate } from '../../middleware/validate.js'
@@ -11,13 +13,26 @@ import {
   updateProjectSchema,
 } from './projects.schema.js'
 
+const joinLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: env.NODE_ENV === 'test' ? 1000 : 15,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    error: {
+      code: 'RATE_LIMITED',
+      message: 'Too many join attempts. Please try again later.',
+    },
+  },
+})
+
 export const projectsRouter = Router()
 
 projectsRouter.use(authenticate)
 
 projectsRouter.get('/', asyncHandler(projectsController.listProjects))
 projectsRouter.post('/', validate({ body: createProjectSchema }), asyncHandler(projectsController.createProject))
-projectsRouter.post('/join', validate({ body: joinProjectSchema }), asyncHandler(projectsController.joinProject))
+projectsRouter.post('/join', joinLimiter, validate({ body: joinProjectSchema }), asyncHandler(projectsController.joinProject))
 
 projectsRouter.get(
   '/:projectId',

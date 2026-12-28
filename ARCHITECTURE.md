@@ -69,3 +69,7 @@ Tasklyn/
 4. **Server-Side Authorization (`middleware/authenticate.ts`, `middleware/authorize.ts`):** Every project/issue route verifies JWT identity, `ProjectMember` membership, and `OWNER` role where required.
 5. **Frontend API Client (`src/api/`):** All HTTP calls go through `src/api/client.ts` with `credentials: 'include'`, typed error handling, and no `localStorage` persistence of domain data.
 
+## 4. Production Deployment Architecture (AWS EC2)
+- **Single-Origin Reverse Proxy:** `Client (HTTPS)` → `Caddy (:80/:443, automatic Let's Encrypt TLS)` → `Nginx (web:80, SPA static files & /api/* proxy)` → `Express API (api:4000)` → `PostgreSQL (postgres:5432, private Docker network)`.
+- **Prebuilt GHCR Images:** `tasklyn-api`, `tasklyn-migrator` (one-shot `prisma migrate deploy` & controlled seeding), and `tasklyn-web` are built locally and pulled on EC2 via [docker-compose.aws.yml](file:///f:/Tasklyn/docker-compose.aws.yml).
+

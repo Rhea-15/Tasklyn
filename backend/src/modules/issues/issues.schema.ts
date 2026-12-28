@@ -12,7 +12,21 @@ const dueDateSchema = z
   .nullable()
   .optional()
 
-const descriptionImagesSchema = z.record(z.string(), z.string()).nullable().optional()
+const DATA_IMAGE_RE = /^data:image\/(?:png|jpeg|gif|webp);base64,[a-z0-9+/=]+$/i
+
+const descriptionImagesSchema = z
+  .record(
+    z.string().min(1).max(64),
+    z
+      .string()
+      .max(750_000, 'Each image must be 512 KB or smaller')
+      .regex(DATA_IMAGE_RE, 'Only PNG, JPEG, GIF, and WebP base64 images are allowed'),
+  )
+  .refine((obj) => Object.keys(obj).length <= 10, {
+    message: 'Maximum 10 images per issue description',
+  })
+  .nullable()
+  .optional()
 
 export const createIssueSchema = z.object({
   title: z.string().trim().min(1, 'Issue title is required').max(140),
