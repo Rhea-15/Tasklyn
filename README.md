@@ -1,4 +1,4 @@
-# Tasklyn — Full-Stack Issue Tracker
+# Tasklyn — Issue Tracker
 
 Tasklyn is a collaborative, full-stack issue-tracking web application built for small software development teams. It pairs a soft-glassmorphism React + Tailwind CSS v4 frontend with a modular Node.js, Express, TypeScript, Prisma, and PostgreSQL backend featuring strict server-enforced workflows, atomic audit history, `@mentions`, in-app notifications, and persistent saved filters.
 
